@@ -37,11 +37,9 @@ class NeuralNetwork {
      * @param {DataSet} dataSet 
      * @param {Number} neurons 
      */
-    createNewModel(dataSet, neurons, onLog = console.log) {
+    createNewModel(neurons, onLog = console.log) {
         if (neurons == undefined) { throw new Error("invalid neurons number") }
-        if (dataSet == undefined) { throw new Error("invalid data set") }
 
-        this.#setDataSet(dataSet);
         this.#initialized = true;
 
         this.#inputHiddenWeights = new Matrix(neurons, this.#pixelsPerImage);
@@ -151,9 +149,7 @@ class NeuralNetwork {
      * @param {DataSet} testDataSet 
      * @param {Number} batchSize the amount if images to process at once
      */
-    test(testDataSet, batchSize, onLog = console.log) {
-        this.#setDataSet(testDataSet);
-
+    test(batchSize, onLog = console.log) {
         let totalImages = this.#dataSet.totalImages;
         let correctPredictions = 0;
         let totalProcessed = 0;
@@ -164,7 +160,6 @@ class NeuralNetwork {
 
         for (let i = 0; i < totalImages; i += batchSize) {
             let actualCount = this.#dataSet.getBatchToBuffer(i, batchSize, imagesBuffer, labelsBuffer);
-            console.log(imagesBuffer)
 
             if (actualCount === 0) break;
 
@@ -237,7 +232,9 @@ class NeuralNetwork {
      * 
      * @param {DataSet} dataSet 
      */
-    #setDataSet(dataSet) {
+    setDataSet(dataSet) {
+        if (dataSet == undefined) { throw new Error("invalid data set") }
+
         this.#dataSet = dataSet;
         this.#pixelsPerImage = dataSet.pixelsPerImage;
     }
@@ -360,6 +357,8 @@ class NeuralNetwork {
         const inputSize = modelData.config.inputSize;
         const hiddenNeurons = modelData.config.hiddenNeurons;
         const outputSize = modelData.b2.length;
+
+        this.#pixelsPerImage = inputSize;
 
         this.#inputHiddenWeights = new Matrix(hiddenNeurons, inputSize, modelData.w1);
         this.#inputHiddenBiases = new Matrix(hiddenNeurons, 1, modelData.b1);

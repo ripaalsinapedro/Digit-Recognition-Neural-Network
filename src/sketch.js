@@ -29,19 +29,21 @@ function setupUiCallbacks() {
     },
 
     onNewModel: (neurons) => {
-      let trainDataSet = new DataSet(trainTableImages, trainTableLabels);
-      neuralNetwork.createNewModel(trainDataSet, neurons, (msg) => ui.addLog(msg));
+      neuralNetwork.createNewModel(neurons, (msg) => ui.addLog(msg));
     },
 
     onTrain: (epochs, batch, lr) => {
-      (neuralNetwork.initialized) ?
-        neuralNetwork.train(epochs, batch, lr, (msg) => ui.addLog(msg)) :
-        alert("the neural network must be initialize first")
+      let trainDataSet = new DataSet(trainTableImages, trainTableLabels);
+
+      neuralNetwork.setDataSet(trainDataSet);
+      neuralNetwork.train(epochs, batch, lr, (msg) => ui.addLog(msg))
     },
 
     onTest: (batch) => {
-      let trainDataSet = new DataSet(testTableImages, testTableLabels);
-      neuralNetwork.test(trainDataSet, batch, (msg) => ui.addLog(msg));
+      let testDataSet = new DataSet(testTableImages, testTableLabels);
+
+      neuralNetwork.setDataSet(testDataSet)
+      neuralNetwork.test(batch, (msg) => ui.addLog(msg));
     },
 
     onPredict: () => {
