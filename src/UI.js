@@ -30,7 +30,7 @@ class UI {
         let modelY = saveY + 80;
         createP("<b>Create New Model</b>").position(this.x, modelY);
         createSpan("Amount of Neurons: ").position(this.x, modelY + 40);
-        this.#neuronsInput = createInput('16', 'number').position(this.x + 140, modelY + 40).size(40);
+        this.#neuronsInput = createInput('128', 'number').position(this.x + 140, modelY + 40).size(40);
 
         let newModelBtn = createButton('Initialize Neural Network');
         newModelBtn.position(this.x, modelY + 65);
@@ -75,12 +75,12 @@ class UI {
         let boardY = testY + 90;
         createP("<b>Pizarra</b>").position(this.x, boardY);
 
-        let predictBtn = createButton('🔮 ADIVINAR NÚMERO');
+        let predictBtn = createButton('ADIVINAR NÚMERO');
         predictBtn.position(this.x, boardY + 40);
         predictBtn.style('font-weight', 'bold');
         predictBtn.mousePressed(() => cb.onPredict());
 
-        let clearBtn = createButton('🗑️ Limpiar');
+        let clearBtn = createButton('Limpiar');
         clearBtn.position(this.x + 160, boardY + 40);
         clearBtn.mousePressed(() => cb.onClear());
     }

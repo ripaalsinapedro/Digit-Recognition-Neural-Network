@@ -22,7 +22,7 @@ class Board {
     }
 
     get board() {
-        return this.#grid;
+        return this.#nomralizeBoard();
     }
 
     /**
@@ -52,7 +52,7 @@ class Board {
     }
 
     #validCoord(value) {
-        return value < this.#size;
+        return value >= 0 && value < this.#size;
     }
 
     /**
@@ -64,11 +64,10 @@ class Board {
      */
     #paint(cx, cy) {
         for (let y = max(0, cy - this.#radius); y <= min(this.#size - 1, cy + this.#radius); y++) {
-
             for (let x = max(0, cx - this.#radius); x <= min(this.#size - 1, cx + this.#radius); x++) {
 
-                let dx = x - cx;
-                let dy = y - cy;
+                let dx = (x - cx);
+                let dy = (y - cy);
 
                 let distance = sqrt(dx * dx + dy * dy);
 
@@ -80,6 +79,72 @@ class Board {
                 this.#grid[index] = max(this.#grid[index], value);
             }
         }
+    }
+
+    /**
+     * Returns a copy of the board with the digits center by it mass, and the digits is contain a 20x20 box
+     * 
+     * @returns {Float32Array} the grid array
+     */
+    #nomralizeBoard() {
+        const size = this.#size
+        const result = new Float32Array(size * size)
+
+        let minX = size, maxX = -1, minY = size, maxY = -1;
+        let mass = 0, sumX = 0, sumY = 0;
+
+        for (let x = 0; x < size; x++) {
+            for (let y = 0; y < size; y++) {
+                let value = this.#valueAt(x, y);
+                if (value == 0) { continue }
+
+                minX = Math.min(minX, x);
+                maxX = Math.max(maxX, x);
+                minY = Math.min(minY, y);
+                maxY = Math.max(maxY, y);
+
+                mass += value;
+                sumX += x * value;
+                sumY += y * value;
+            }
+        }
+
+        if (mass == 0) { return result }
+
+        const scale = 20 / Math.max(maxX - minX + 1, maxY - minY + 1);
+        const massX = sumX / mass;
+        const massY = sumY / mass;
+        const center = (size - 1) / 2
+
+        for (let x = 0; x < size; x++) {
+            for (let y = 0; y < size; y++) {
+                let srcX = massX + (x - center) / scale;
+                let srcY = massY + (y - center) / scale;
+
+                let index = this.#getGridIndex(x, y);
+                result[index] = this.#sample(srcX, srcY);
+            }
+        }
+
+        return result;
+    }
+
+    /**
+     * Bilinear interpolation. This is needed because the coords of the new 20x20 dont always match with the grid coords
+     */
+    #sample(x, y) {
+        let x0 = Math.floor(x), y0 = Math.floor(y);
+        let fx = x - x0, fy = y - y0;
+
+        let top = this.#valueAt(x0, y0) * (1 - fx) + this.#valueAt(x0 + 1, y0) * fx;
+        let bottom = this.#valueAt(x0, y0 + 1) * (1 - fx) + this.#valueAt(x0 + 1, y0 + 1) * fx;
+
+        return top * (1 - fy) + bottom * fy;
+    }
+
+    #valueAt(x, y) {
+        if (!this.#validCoord(x) || !this.#validCoord(y)) { return 0 }
+        return this.#grid[this.#getGridIndex(x, y)];
     }
 
     /**

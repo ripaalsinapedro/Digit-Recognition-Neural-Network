@@ -74,13 +74,13 @@ class NeuralNetwork {
     }
 
     /**
-     * This is the main traininf function, and it takes thre parameters,
+     * This is the main training function, and it takes thre parameters,
      * the epoch, wich is the number of iterations the model will train,
      * the batch size, wich how many images it process at the same time,
      * and the learning rate, wich is how much the model has to
      * ajust the weights after each itation
      * 
-     * @param {Number} epoch usally around 1500 up to 2500 wil get a decent accuracy
+     * @param {Number} epoch usally around 10 up to 30 wil get a decent accuracy
      * @param {Number} batchSize 65 up to 128
      * @param {Number} learningRate from .1 to .01
      */
@@ -513,16 +513,16 @@ class NeuralNetwork {
     printInitialStatus(onLog = console.log) {
         onLog(" --- NN INITIAL CONFIGURATION --- ");
 
-        onLog("Pixels per Image:", this.#pixelsPerImage);
+        onLog("Pixels per Image: " + this.#pixelsPerImage);
 
-        onLog("Weights W1 (Input->Hidden):", this.#inputHiddenWeights.rows, "x", this.#inputHiddenWeights.cols);
-        onLog("Weights W2 (Hidden->Output):", this.#hiddenOutputWeights.rows, "x", this.#hiddenOutputWeights.cols);
+        onLog("Weights W1 (Input->Hidden): " + this.#inputHiddenWeights.rows + "x" + this.#inputHiddenWeights.cols);
+        onLog("Weights W2 (Hidden->Output): " + this.#hiddenOutputWeights.rows + "x" + this.#hiddenOutputWeights.cols);
 
-        onLog("Initial Weights W1 sample:", this.#inputHiddenWeights.getMatrixValue(0, 0));
-        onLog("Initial Weights W2 sample:", this.#hiddenOutputWeights.getMatrixValue(0, 0));
+        onLog("Initial Weights W1 sample: " + this.#inputHiddenWeights.getMatrixValue(0, 0));
+        onLog("Initial Weights W2 sample: " + this.#hiddenOutputWeights.getMatrixValue(0, 0));
 
         if (this.#dataSet) {
-            onLog("Total Training Images:", this.#dataSet.totalImages);
+            onLog("Total Training Images: " + this.#dataSet.totalImages);
         }
 
         onLog("---------------------------------------");

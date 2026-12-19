@@ -25,7 +25,7 @@ class DataSet {
         this.#images = (images) ? images : [];
         this.#labels = (labels) ? labels : [];
 
-        if (dataTable != undefined) { this.#processDataset() }
+        if (dataTable != undefined) { this.#processDataset(dataTable) }
 
         this.#totalImages = this.#labels.length;
         this.#indicesArray = Array.from({ length: this.#totalImages }, (_, i) => i);

@@ -21,11 +21,15 @@ class Matrix {
     }
 
     get rows() {
-        return this.#rows
+        return this.#rows;
     }
 
     get cols() {
         return this.#cols;
+    }
+
+    get data() {
+        return this.#data;
     }
 
     /**
@@ -50,9 +54,6 @@ class Matrix {
      * @returns a number value
      */
     getMatrixValue(row, col) {
-        this.#validateRow(row);
-        this.#validateCol(col);
-
         let dataIndex = this.#getDataIndex(row, col);
         return this.#data[dataIndex];
     }
@@ -163,20 +164,37 @@ class Matrix {
     static dotProduct(matrixA, matrixB) {
         if (matrixA.cols != matrixB.rows) { throw new Error("matrices are not valid") }
 
-        let dotProduct = new Matrix(matrixA.rows, matrixB.cols);
+        const rows = matrixA.rows, cols = matrixB.cols, inner = matrixA.cols;
+        const dotProduct = new Matrix(rows, cols);
+        const A = matrixA.data, B = matrixB.data, dp = dotProduct.data;
 
-        for (let i = 0; i < matrixA.rows; i++) {
-            for (let j = 0; j < matrixB.cols; j++) {
-                let sum = 0;
+        const nonZeroCols = new Int32Array(cols * inner);
+        const rowStart = new Int32Array(inner + 1);
+        let count = 0;
 
-                for (let k = 0; k < matrixB.rows; k++) {
-                    let ma = matrixA.getMatrixValue(i, k);
-                    let mb = matrixB.getMatrixValue(k, j);
-
-                    sum += ma * mb;
+        for (let k = 0; k < inner; k++) {
+            rowStart[k] = count;
+            for (let j = 0; j < cols; j++) {
+                if (B[k * cols + j] != 0) {
+                    nonZeroCols[count++] = j;
                 }
+            }
+        }
 
-                dotProduct.setMatrixValue(i, j, sum)
+        rowStart[inner] = count;
+
+        for (let i = 0; i < rows; i++) {
+            const rowR = i * cols;
+
+            for (let k = 0; k < inner; k++) {
+                const valueA = A[i * inner + k];
+                const rowB = k * cols;
+                const end = rowStart[k + 1];
+
+                for (let n = rowStart[k]; n < end; n++) {
+                    const j = nonZeroCols[n];
+                    dp[rowR + j] += valueA * B[rowB + j];
+                }
             }
         }
 

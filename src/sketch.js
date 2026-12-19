@@ -47,7 +47,7 @@ function setupUiCallbacks() {
     },
 
     onPredict: () => {
-      let boardBuffer = new Float32Array(board.board);
+      let boardBuffer = board.board;
       neuralNetwork.predict(boardBuffer, (msg) => ui.addLog(msg));
     },
 
